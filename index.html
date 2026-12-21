@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nitro Nights</title>
+<meta name="claude:search" content="Nitro Nights é um jogo de corrida de rua em 3D na madrugada, com carros de neon, garagem, pinturas e cinco modos: circuito, ponta a ponta, resistência, drift e arrancada. Tem modo recorde com rivais fantasmas, aba de recordes e corrida online com amigos por código de sala.">
+<meta name="claude:search" content="Jogo de corrida de rua noturno no navegador, em 3D com câmera atrás do carro, controlado por WASD ou controle, numa cidade em paleta monocromática azul-aço. Tem lobby com quatro modos (circuito, ponta a ponta, resistência, drift com bônus por raspar no muro e arrancada de 402 metros com câmbio manual), garagem com cinco carros para comprar, peças como motor, turbo e pneus, acerto, trilha sonora e um sistema de nível e dinheiro que deixa os adversários mais difíceis. Arcade de corrida e drift.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a121a;--ink:#e6eef5;--ac:#8fd0ff;--ac2:#4f9fd6;--dim:#8aa0b4;--card:#111d29;--card2:#0d1720;--line:#ffffff17;--chip:#1b2b3b;--red:#ff5d5d;--good:#9ff0c4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 "Chakra Petch",system-ui,sans-serif}
+canvas#game,canvas#g3{position:fixed;inset:0;width:100%;height:100%;display:block}
+body.tilt canvas#game{inset:auto;left:-30vw;top:-60vh;width:160vw;height:160vh;transform-origin:50% 100%;transform:perspective(110vh) rotateX(36deg)}
+[hidden]{display:none!important}
+/* ---------- HUD ---------- */
+.hud{position:fixed;pointer-events:none;z-index:2}
+.hp{background:linear-gradient(180deg,#0f1c28e8,#09121ae8);border:1px solid #ffffff1c;box-shadow:inset 0 2px 0 var(--ac),0 10px 30px #0008;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);padding:10px 14px 12px}
+.cap{font-size:12px;color:var(--dim);letter-spacing:.02em}
+#posBox{top:14px;left:14px;width:220px}
+.posv b{font-size:54px;line-height:.95;font-weight:700}.posv span{font-size:22px;color:var(--dim);margin-left:2px}
+#board{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);display:grid;gap:3px;font-size:13px}
+#board li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;color:var(--dim)}
+#board li b{color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#board li.me,#board li.me b{color:var(--ac);font-weight:700}
+#laps{top:14px;right:14px;width:230px;text-align:right}
+.lapv b{font-size:46px;line-height:.95;font-weight:700}.lapv span{font-size:20px;color:var(--dim)}
+.pips{display:flex;gap:4px;justify-content:flex-end;margin:6px 0 8px}.pips i{width:16px;height:5px;background:#ffffff1e}.pips i.on{background:var(--ac)}.pips i.cur{background:var(--ink)}
+.tm{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}.tm b{color:var(--ink);font-weight:500}
+.tm b.up{color:var(--red)}.tm b.dn{color:var(--good)}
+#spd{bottom:12px;right:12px;width:250px}
+#tach{display:block;width:250px;height:250px}
+.leds{display:flex;gap:5px;justify-content:center;margin-bottom:-6px}.leds i{width:14px;height:14px;border-radius:50%;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff20}
+.leds i.g{background:var(--ac);box-shadow:0 0 10px var(--ac)}.leds i.w{background:#fff;box-shadow:0 0 10px #fff}.leds i.r{background:var(--red);box-shadow:0 0 12px var(--red)}
+.leds.flash i{background:var(--red);box-shadow:0 0 14px var(--red)}
+.nitro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;font-size:12px;color:var(--dim);margin-top:-8px}
+.bar{height:8px;border-radius:4px;background:#ffffff14;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac2),var(--ac));border-radius:4px}
+.lbl{font-size:13px;color:var(--dim);margin-top:4px}
+#mapBox{bottom:12px;left:12px;padding:8px 10px 10px}
+#mini{display:block;width:200px;height:144px;margin-top:4px}
+#drift{top:16px;left:50%;transform:translateX(-50%);text-align:center;min-width:280px}
+#drift .tot{font-size:34px;font-weight:700;line-height:1.1}
+#drift .ch{font-size:20px;color:var(--ac);min-height:28px}
+#drift .wall{display:inline-block;margin-top:4px;padding:2px 10px;background:var(--ac);color:#08111a;font-weight:700;font-size:14px}
+#center{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(56px,13vw,150px);font-weight:700;text-shadow:0 0 40px #8fd0ff55,0 4px 30px #000;text-align:center;z-index:2}
+#toast{position:fixed;top:30%;left:50%;transform:translateX(-50%) skewX(-8deg);padding:8px 22px;background:#0b1620e6;border:1px solid var(--line);font-size:24px;font-weight:700;pointer-events:none;z-index:3}
+#toast.good{border-color:var(--good);color:var(--good);box-shadow:0 0 24px #9ff0c433}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,#02060a99);z-index:1}
+/* ---------- telas ---------- */
+.ov{position:fixed;inset:0;overflow:auto;background:linear-gradient(90deg,#060c12f2 0,#060c12cc 52%,#060c1230);padding:22px 18px 30px;z-index:4}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}
+.logo{font-size:clamp(40px,6.5vw,62px);font-weight:700;line-height:.95;font-style:italic;transform:skewX(-6deg);display:inline-block}
+.logo span{color:var(--ac);margin-left:.18em}
+.logo::after{content:"";display:block;height:5px;margin-top:8px;width:72%;background:linear-gradient(90deg,var(--ac),transparent)}
+h1{margin:0;font-size:clamp(34px,5vw,48px);line-height:1.05}
+h2{margin:0;font-size:20px;line-height:1.1}
+p{margin:0 0 14px;color:var(--dim)}
+.brand p{margin-top:12px;max-width:420px}
+.sect{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px}
+.pcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);padding:14px 16px;width:min(380px,100%);clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.av{position:relative;width:72px;height:72px}
+.av svg{position:absolute;inset:0}
+.av b{position:absolute;inset:9px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#08111a}
+.pcard .nm{font-size:22px;font-weight:700;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:12px;padding:2px 8px;background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.chip.ac{background:#8fd0ff22;color:var(--ac);border-color:#8fd0ff55}
+.money{font-size:20px;font-weight:700;color:var(--ac)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;margin-bottom:18px}
+.mode{all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:6px;min-height:230px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%);transition:transform .15s}
+.mode:hover{border-color:#ffffff40;transform:translateY(-2px)}
+.mode[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 3px 0 var(--ac);background:linear-gradient(180deg,#14283a,var(--card2))}
+.mode:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.mode svg{width:100%;height:74px;margin-bottom:2px}
+.mode b{font-size:20px}
+.mode .d{color:var(--dim);font-size:14px;flex:1}
+.mode .m{font-size:12px;color:var(--dim)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+button{font:700 18px "Chakra Petch",sans-serif;color:#08111a;background:var(--ac);border:0;min-height:48px;padding:0 24px;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+button.big{min-height:60px;font-size:22px;padding:0 40px;background:linear-gradient(90deg,var(--ac),#bfe6ff)}
+button.ghost{background:var(--chip);color:var(--ink)}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+kbd{font:700 12px "Chakra Petch",sans-serif;padding:1px 6px;border:1px solid #ffffff40;border-bottom-width:2px;color:var(--ink);background:#ffffff0d;margin-right:4px}
+button kbd{color:inherit;border-color:currentColor;background:transparent;margin:0 0 0 8px;opacity:.7}
+.keys{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--dim)}
+.vols{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 14px;max-width:560px}.vols label{flex:1;min-width:190px;font-size:13px;color:var(--dim);margin:0}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px;margin:2px 0}
+/* garagem */
+.cash{font-size:24px;color:var(--ac)}
+.gar{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.gar{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);padding:18px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.stage{position:relative;background:radial-gradient(ellipse at 50% 40%,#1d3347,#0a131b 70%);border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:auto 0 0;height:45%;background:repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 40px),linear-gradient(transparent,#00000060)}
+#prev{position:relative;width:100%;height:auto;aspect-ratio:560/300;display:block}
+.stage .ttl{position:absolute;left:14px;top:10px}.stage .ttl b{font-size:26px;display:block;line-height:1.1}
+.cls{display:inline-grid;place-items:center;width:30px;height:30px;font-weight:700;background:var(--ac);color:#08111a;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.car{all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:var(--card);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px}
+.car[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+.car:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.car .cls{position:absolute;top:8px;right:8px;width:24px;height:24px;font-size:13px}
+.car.lock .cls{background:var(--chip);color:var(--dim)}
+.car canvas{width:100%;height:auto;aspect-ratio:2/1}
+.car b{font-size:16px}.car span{font-size:13px;color:var(--dim)}.car.lock span{color:var(--ac)}
+.desc{font-size:15px;color:var(--dim);margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--dim);margin-bottom:12px}
+input[type=text],input[type=number]{display:block;width:100%;margin-top:4px;font:500 16px "Chakra Petch",sans-serif;color:var(--ink);background:#0a131b;border:1px solid #ffffff26;min-height:44px;padding:0 12px}
+input:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.lbl2{font-size:13px;color:var(--ac);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.paints{display:flex;flex-wrap:wrap;gap:8px}
+.sw{all:unset;cursor:pointer;width:38px;height:38px;box-shadow:0 0 0 1px #ffffff30;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.sw[aria-pressed=true]{box-shadow:inset 0 -5px 0 var(--ac)}
+.sw:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff10}
+.lv{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.lv i{width:14px;height:6px;background:#ffffff1e}.lv i.on{background:var(--ac)}
+.pt .lbl{font-size:13px}.pt button{min-width:110px;min-height:40px;font-size:15px;padding:0 14px}
+.tires{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tire{all:unset;box-sizing:border-box;cursor:pointer;background:#ffffff08;border:1px solid #ffffff1c;display:flex;flex-direction:column;gap:2px;padding:10px;font-size:13px}
+.tire[aria-pressed=true]{border-color:var(--ac);background:#8fd0ff1a}.tire span{color:var(--dim)}.tire em{font-style:normal;color:var(--ac)}
+.tire[disabled]{opacity:.45;cursor:not-allowed}
+.rtog{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto auto;gap:0 10px;align-items:baseline;padding:8px 14px;border:1px solid #ffffff26;background:#ffffff08;font-size:14px}
+.rtog em{font-style:normal;color:var(--dim)}.rtog span{grid-column:1/3;font-size:12px;color:var(--dim)}
+.rtog[aria-pressed=true]{border-color:#7dffb0;background:#7dffb014}.rtog[aria-pressed=true] em{color:#7dffb0}
+.rtog:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.recf{left:50%;top:14px;transform:translateX(-50%);padding:4px 12px;border:1px solid #7dffb0;color:#7dffb0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:#0008}
+.chip.good{border-color:#7dffb0;color:#7dffb0}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.rec svg{width:64px;height:40px;float:right}.rec .rh b{display:block;font-size:18px}.big3{font-size:30px;font-weight:700;margin-top:10px;font-variant-numeric:tabular-nums}
+.rl{list-style:none;margin:0;padding:0;counter-reset:r}.rl li{counter-increment:r;display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.rl li::before{content:counter(r);color:var(--dim);width:14px}.rl li span{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl li.me b{color:var(--ac)}
+.onj{display:grid;grid-template-columns:1fr 1fr;gap:20px}.onj #onMsg{grid-column:1/3}.onj .row{display:flex;gap:8px}
+#onInput{flex:1;min-width:0;font:inherit;font-size:20px;letter-spacing:.2em;text-transform:uppercase;padding:8px 12px;background:#0006;border:1px solid #ffffff2e;color:var(--fg)}
+.code{display:flex;gap:14px;align-items:center}.code b{font-size:38px;letter-spacing:.25em}
+.onp{list-style:none;margin:0;padding:0}.onp li{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.onp li span:not(.dot):not(.tag){grid-column:2;color:var(--dim);font-size:12px}.onp li em{grid-row:1/3;grid-column:3;font-style:normal;color:var(--ac);font-size:13px}.onp li.me b{color:var(--ac)}
+.onp .dot{width:12px;height:12px;border-radius:50%;grid-row:1/3}
+.onm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:700px){.onj{grid-template-columns:1fr}.onj #onMsg{grid-column:1}}
+.tn{margin-bottom:10px}.tn .h{display:flex;justify-content:space-between;font-size:15px}.tn .h em{font-style:normal;color:var(--ac)}
+.tn .e{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.stats{display:grid;gap:9px;margin-bottom:6px}
+.st{display:grid;grid-template-columns:130px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px;color:var(--dim)}
+.st em{font-style:normal;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.seg{height:10px;background:repeating-linear-gradient(90deg,#ffffff16 0 calc(10% - 2px),transparent calc(10% - 2px) 10%)}
+.seg i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--ac) 0 calc(10% - 2px),transparent calc(10% - 2px) 10%)}
+#buy{margin:0 0 14px}
+/* resultado e pausa */
+.card{width:min(640px,100%);margin:5vh auto 0;background:linear-gradient(180deg,#132232,#0c1620);border:1px solid var(--line);padding:24px 26px;box-shadow:inset 0 3px 0 var(--ac),0 30px 80px #000a;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+.card h2{font-size:34px;margin-bottom:14px;font-style:italic}
+table{width:100%;border-collapse:collapse;margin-bottom:14px}
+td{padding:8px 6px;border-bottom:1px solid #ffffff10}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+td.c{color:var(--dim);font-size:14px}
+td .pb{display:inline-grid;place-items:center;width:30px;height:26px;background:var(--chip);font-weight:700;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+tr:first-child .pb{background:var(--ac);color:#08111a}
+tr.me td{color:var(--ac);font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
+.facts div{background:#0a131b;border:1px solid var(--line);padding:10px}.facts b{display:block;font-size:24px;color:var(--ink)}.facts span{font-size:12px;color:var(--dim)}
+.xp{background:#0a131b;border:1px solid var(--line);padding:14px;margin-bottom:18px}
+.xp b{color:var(--ac)}
+.big2{font-size:52px;font-weight:700;line-height:1.05;margin:0 0 10px}
+@media(max-width:640px){#posBox{width:150px}#board{display:none}#laps{width:170px}#spd{width:190px}#tach{width:190px;height:190px}#mini{width:130px;height:94px}.posv b{font-size:40px}.lapv b{font-size:34px}}
+select{display:block;width:100%;margin-top:4px;font:500 16px "Chakra Petch",sans-serif;color:var(--ink);background:#0a131b;border:1px solid #ffffff26;min-height:44px;padding:0 10px}
+button.danger{color:var(--red);box-shadow:inset 0 0 0 1px #ff5d5d55}
+.pcard{cursor:pointer}.pcard:hover{border-color:#ffffff40}.pcard:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.tag{display:inline-block;padding:0 6px;background:var(--ac);color:#08111a;font-size:.7em;vertical-align:middle;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.livs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.livs .tire{align-items:center;text-align:center}.livs svg{margin-bottom:2px}
+.sw.auto{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#1b2b3b 0 6px,#26394d 6px 12px);color:var(--ink);font-weight:700}
+.paints .sw{width:32px;height:32px}
+.wb{text-align:center;font-size:13px;font-weight:700;color:#08111a;background:var(--ac);margin:0 auto 4px;width:max-content;padding:2px 10px;box-shadow:0 0 18px #8fd0ff88}
+#garage.g3d{background:linear-gradient(90deg,#060c1244 0,#060c1222 48%,#060c12e0 60%),linear-gradient(180deg,#060c12cc 0,transparent 18%)}
+#garage.g3d .stage{background:none;border:0;height:min(44vh,400px);overflow:visible}#garage.g3d .stage::before{display:none}#garage.g3d #prev{display:none}
+#garage.g3d .stats,#garage.g3d .desc{text-shadow:0 1px 6px #000}
+@media(max-width:860px){#garage.g3d{background:linear-gradient(180deg,transparent 0,transparent 40%,#060c12e0 52%)}}
+#lobby{background:linear-gradient(180deg,#060c12e6 0,#060c1200 24%,#060c1200 44%,#060c12f0 66%)}
+.lob{min-height:calc(100vh - 52px);display:flex;flex-direction:column;justify-content:space-between}
+.lob .brand p{margin-top:12px}
+.lobBottom .modes{margin-bottom:14px}.lobBottom .mode{min-height:0;padding:12px 14px}.lobBottom .mode svg{height:50px}
+.lobBottom .actions{margin:0}
+</style>
+</head>
+<body>
+<canvas id="g3" hidden></canvas>
+<canvas id="game"></canvas>
+<div class="vig"></div>
+
+<div id="hudBox" hidden>
+  <div class="hud recf" id="recFlag" hidden>Modo recorde</div>
+  <div class="hud hp" id="posBox"><div class="cap">Posição</div><div class="posv"><b id="posN">1º</b><span id="posT">/4</span></div><ol id="board"></ol></div>
+  <div class="hud hp" id="laps"><div class="cap" id="lapCap">Volta</div><div class="lapv"><b id="lapN">1</b><span id="lapT">/3</span></div><div class="pips" id="pips"></div>
+    <div class="tm"><span>Tempo</span><b id="tNow">0:00.00</b></div><div class="tm"><span id="bestCap">Melhor volta</span><b id="tBest">—</b></div><div class="tm" id="lastRow"><span id="lastCap">Última volta</span><b id="tLast">—</b></div></div>
+  <div class="hud hp" id="drift" hidden><div class="cap">Pontos de drift</div><div class="tot" id="dTot">0</div><div class="ch" id="dCh"></div><div class="wall" id="dWall" hidden>Raspando no muro ×2</div></div>
+  <div class="hud" id="spd"><div class="leds" id="leds"></div><canvas id="tach" width="500" height="500"></canvas><div class="wb" id="wallB" hidden>Colado no muro · +velocidade</div><div class="nitro"><span>Nitro</span><div class="bar"><i id="nit"></i></div></div></div>
+  <div class="hud hp" id="mapBox"><div class="cap" id="mapCap">Mapa</div><canvas id="mini" width="400" height="288"></canvas></div>
+</div>
+<div id="center"></div>
+<div id="toast" hidden></div>
+
+<section class="ov" id="lobby">
+  <div class="wrap lob">
+    <div class="top">
+      <div class="brand"><div class="logo">Nitro<span>Nights</span></div><p>Corridas de rua na madrugada.</p></div>
+      <div class="pcard" id="pcard" role="button" tabindex="0" aria-label="Abrir perfil" title="Abrir perfil"></div>
+    </div>
+    <div class="lobBottom">
+      <div class="modes" id="modes"></div>
+      <div class="actions">
+        <button class="big" id="play">Correr<kbd>Enter</kbd></button>
+        <button class="ghost" id="toGarage">Garagem</button>
+        <button class="ghost" id="toRecords">Recordes</button>
+        <button class="ghost" id="toOnline">Com amigos</button>
+        <button class="rtog" id="recMode" aria-pressed="false" title="Carros viram fantasmas: nada te atrapalha. Ganha metade do prêmio, mas bater o seu recorde paga o dobro."><b>Modo recorde</b><em>Desligado</em><span>Rivais fantasmas · ½ prêmio · recorde paga 2×</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ov" id="garage" hidden>
+  <div class="wrap">
+    <div class="top"><h1>Garagem</h1><div class="actions" style="margin:0"><b class="cash" id="garCash"></b><button class="ghost" id="garBack">Voltar ao lobby</button></div></div>
+    <div class="gar">
+      <div>
+        <div class="stage"><div class="ttl" id="stageT"></div><canvas id="prev" width="560" height="300"></canvas></div>
+        <p class="desc" id="carDesc"></p>
+        <div class="actions" id="buy"></div>
+        <div class="stats" id="stats"></div>
+        <div class="lbl2">Seus carros e os da loja</div>
+        <div class="cars" id="carList"></div>
+      </div>
+      <div class="panel">
+        <label>Número no carro<input type="number" id="pNum" min="0" max="99" inputmode="numeric"></label>
+        <div class="lbl2">Cor principal</div>
+        <div class="paints" id="paints"></div>
+        <div class="lbl2">Desenho</div>
+        <div class="livs" id="livs"></div>
+        <div id="p2box"><div class="lbl2">Cor do desenho</div><div class="paints" id="paints2"></div></div>
+        <div id="ownBox">
+        <div class="lbl2">Peças deste carro</div>
+        <div id="parts"></div>
+        <div class="lbl2">Acerto deste carro</div>
+        <div id="tune"></div>
+        <button class="ghost" id="tuneReset">Voltar ao acerto de fábrica</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ov" id="profile" hidden>
+  <div class="wrap">
+    <div class="top"><h1>Perfil</h1><button class="ghost" id="profBack">Voltar ao lobby</button></div>
+    <div class="gar">
+      <div>
+        <div class="panel" style="margin-bottom:14px"><div id="profHead"></div></div>
+        <div class="facts" id="profStats"></div>
+        <div class="lbl2">Recordes</div>
+        <table><tbody id="profRec"></tbody></table>
+        <div class="lbl2">Controles</div>
+        <div class="keys"><span><kbd>W</kbd>acelera</span><span><kbd>S</kbd>freia e ré</span><span><kbd>A</kbd><kbd>D</kbd>vira</span><span><kbd>Espaço</kbd>freio de mão</span><span><kbd>Shift</kbd>nitro</span><span><kbd>Q</kbd><kbd>E</kbd>marcha na arrancada</span><span><kbd>C</kbd>câmera</span><span><kbd>R</kbd>recomeça</span><span><kbd>P</kbd>pausa</span><span><kbd>M</kbd>tira o som</span></div>
+        <p class="lbl" style="margin-top:8px">Controle: RT acelera, LT freia, analógico vira, A freio de mão, X nitro, Y câmera, RB e LB marcha.</p>
+      </div>
+      <div class="panel">
+        <label>Nome do piloto<input type="text" id="pName" maxlength="14" autocomplete="off"></label>
+        <div class="two">
+          <label>Sigla da equipe<input type="text" id="pTag" maxlength="4" autocomplete="off" placeholder="Ex.: NEON"></label>
+          <label>Número<input type="number" id="pNum2" min="0" max="99" inputmode="numeric"></label>
+        </div>
+        <p class="lbl" style="margin-top:-6px">A sigla aparece antes do seu nome na corrida e no resultado.</p>
+        <label>Câmera padrão<select id="pCam"></select></label>
+        <div class="lbl2">Som</div>
+        <div class="vols"><label><span>Motor e efeitos</span><input type="range" min="0" max="100" data-vol="vol" aria-label="Volume do motor e efeitos"></label><label><span>Música</span><input type="range" min="0" max="100" data-vol="mus" aria-label="Volume da música"></label></div>
+        <div class="lbl2">Progresso</div>
+        <p class="lbl">Apaga nível, dinheiro, carros, peças e recordes. Não tem volta.</p>
+        <button class="ghost danger" id="reset">Apagar todo o progresso</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ov" id="records" hidden>
+  <div class="wrap">
+    <div class="top"><h1>Recordes</h1><button class="ghost" id="recBack">Voltar ao lobby</button></div>
+    <p class="lbl">Seus 5 melhores em cada modo e a tabela dos amigos que jogam este jogo.</p>
+    <div class="recs" id="recList"></div>
+  </div>
+</section>
+
+<section class="ov" id="online" hidden>
+  <div class="wrap">
+    <div class="top"><h1>Com amigos</h1><button class="ghost" id="onBack">Voltar ao lobby</button></div>
+    <div class="panel" id="onNo" hidden><b>Corrida online indisponível aqui.</b><p class="lbl">Funciona quando o jogo está aberto no Claude e o seu amigo tem acesso a ele.</p></div>
+    <div class="panel onj" id="onJoin" hidden>
+      <div><div class="lbl2">Criar uma sala</div><p class="lbl">Gera um código pra passar pros amigos.</p><button class="big" id="onCreate">Criar sala</button></div>
+      <div><div class="lbl2">Entrar numa sala</div><p class="lbl">Digite o código que o amigo mandou.</p><div class="row"><input id="onInput" maxlength="6" placeholder="CÓDIGO" autocomplete="off" aria-label="Código da sala"><button id="onEnter">Entrar</button></div></div>
+      <p class="lbl" id="onMsg" role="status"></p>
+    </div>
+    <div id="onRoom" hidden>
+      <div class="gar">
+        <div class="panel">
+          <div class="lbl">Código da sala</div><div class="code"><b id="onCode"></b><button class="ghost" id="onCopy">Copiar código</button></div>
+          <div class="lbl2">Pilotos</div><ul class="onp" id="onPeople"></ul>
+          <p class="lbl">Na corrida online os carros são fantasmas: ninguém bate em ninguém.</p>
+        </div>
+        <div class="panel">
+          <div class="lbl2">Modo</div><div class="onm" id="onModes"></div>
+          <p class="lbl" id="onHint"></p>
+          <div class="actions"><button class="big" id="onGo">Largar</button><button id="onReady">Estou pronto</button><button class="ghost" id="onLeave">Sair da sala</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ov" id="pause" hidden>
+  <div class="card"><h2>Pausado</h2><p>P continua, R recomeça.</p><div class="vols"><label><span>Motor e efeitos</span><input type="range" min="0" max="100" data-vol="vol" aria-label="Volume do motor e efeitos"></label><label><span>Música</span><input type="range" min="0" max="100" data-vol="mus" aria-label="Volume da música"></label></div><div class="actions"><button id="resume">Continuar</button><button class="ghost" id="quit">Sair pro lobby</button></div></div>
+</section>
+
+<section class="ov" id="done" hidden>
+  <div class="card">
+    <h2 id="resT">Resultado</h2>
+    <div id="resBody"></div>
+    <div class="xp" id="xpBox"></div>
+    <div class="actions"><button id="again">Correr de novo<kbd>Enter</kbd></button><button id="backRoom" hidden>Voltar pra sala</button><button class="ghost" id="toLobby">Lobby</button></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="tres.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
