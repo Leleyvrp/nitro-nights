@@ -715,6 +715,7 @@ function draw(){
 const tc=$('tach'),tx=tc.getContext('2d');
 function rpmOf(c){if(mode.drag&&c.gear)return clamp(c.rpm,0,1.05);const G=MODELS[c.model].gears,g=gearOf(c),v=Math.max(0,c.spd);return clamp((v-G[g-1])/(G[g]-G[g-1]),0,1)*0.82+0.12}
 function drawTach(c){
+  if(TOUCH){const r=rpmOf(c),red=0.86,g=c.spd<-5?'R':String(gearOf(c));$('dKmh').textContent=Math.round(Math.abs(c.spd)*0.32);const ge=$('dGear');if(ge.textContent!==g)ge.textContent=g;ge.classList.toggle('ok',!!mode.drag&&r>=red&&r<0.98);$('dRpm').style.width=Math.round(clamp(r,0,1)*100)+'%';return}
   const W=500,cxx=250,cy=255,R=205,a0=Math.PI*0.75,sw=Math.PI*1.5,r=rpmOf(c),kmh=Math.round(Math.abs(c.spd)*0.32),red=0.86;
   tx.clearRect(0,0,W,W);
   // fundo
