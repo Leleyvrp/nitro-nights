@@ -1,0 +1,15 @@
+{
+  "name": "Nitro Nights",
+  "short_name": "Nitro Nights",
+  "description": "Corrida de rua em 3D na madrugada.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a121a",
+  "theme_color": "#0a121a",
+  "icons": [
+    {"src": "icone.svg", "sizes": "any", "type": "image/svg+xml"},
+    {"src": "icone.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

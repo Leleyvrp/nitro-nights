@@ -182,7 +182,7 @@ function setup(o){
   drift={total:0,chain:0,mult:1,t:0,idle:0,msg:'',msgT:0};
   if(R3){R3.cars(cars,MODELS,ghostRace());const g=prof.ghost[MID];R3.ghost(MID!=='drift'&&!NETRACE&&g&&g.f&&MODELS[g.m]?g:null,MODELS,paint)}
 }
-function startRace(){if(NETRACE)return;audioOn();if(A&&A.ac.state==='suspended')A.ac.resume();setup();gRec={start:null,f:[]};state='count';countT=3.2;paused=false;show(null);applyCam();snapCam();setVoices()}
+function startRace(){if(NETRACE)return;goFull();audioOn();if(A&&A.ac.state==='suspended')A.ac.resume();setup();gRec={start:null,f:[]};state='count';countT=3.2;paused=false;show(null);applyCam();snapCam();setVoices()}
 function snapCam(){const p=cars[0];cam.x=p.x;cam.y=p.y;camR=p.a}
 function toMenu(){setup();cars.forEach(c=>c.ai=true);state='menu';paused=false;show('lobby');renderLobby();applyCam();setVoices()}
 
@@ -882,8 +882,8 @@ $('onInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagatio
 $('onLeave').addEventListener('click',async()=>{await netLeave();renderOnline()});
 $('onCopy').addEventListener('click',()=>{navigator.clipboard?.writeText(NET.code.toUpperCase()).then(()=>{$('onCopy').textContent='Copiado'},()=>{});setTimeout(()=>$('onCopy').textContent='Copiar código',1500)});
 $('onModes').addEventListener('click',e=>{const b=e.target.closest('[data-nm]');if(!b||!amHost())return;NET.mode=b.dataset.nm;netSet({mode:NET.mode});renderOnline()});
-$('onReady').addEventListener('click',()=>{NET.ready=!NET.ready;netSet({ready:NET.ready});renderOnline()});
-$('onGo').addEventListener('click',()=>{if(!amHost()||people().length<2)return;const go={id:Math.random().toString(36).slice(2,10),mode:NET.mode,t:Date.now()};netSet({go});NET.goSeen=go.id;netStart(go)});
+$('onReady').addEventListener('click',()=>{goFull();NET.ready=!NET.ready;netSet({ready:NET.ready});renderOnline()});
+$('onGo').addEventListener('click',()=>{goFull();if(!amHost()||people().length<2)return;const go={id:Math.random().toString(36).slice(2,10),mode:NET.mode,t:Date.now()};netSet({go});NET.goSeen=go.id;netStart(go)});
 $('backRoom').addEventListener('click',()=>{NET.ready=false;setup();cars.forEach(c=>c.ai=true);state='menu';show('online');applyCam();setVoices();netSet({...netInfo(),st:'sala',rid:null,p:null,go:null});renderOnline()});
 function finishRace(){
   const pl=cars[0],oldL=levelOf(prof.xp),key=MID;let gain,html,title,cashG=0;
@@ -1043,10 +1043,10 @@ function ghostPose(){
 }
 function drawGhost(){const q=ghostPose();if(!q)return;cx.globalAlpha=0.32;drawCar(cx,{model:q.g.m,...paint(q.g.c),num:'',x:q.x,y:q.y,a:q.a,steer:0,brk:false},false);cx.globalAlpha=1}
 let last=performance.now(),fdt=1/60;
-function frame(now){
+function frame(now){touchUI();
   const dt=Math.min(0.033,(now-last)/1000);last=now;fdt=dt;readPad();
   if(!paused){
-    if(state==='count'){countT-=dt;if(mode.drag){const p=cars[0],w=keys.has('KeyW')||!!pad?.u;p.thr=w?1:0;p.rpm+=((w?1.02:0.12)-p.rpm)*Math.min(1,dt*(w?2.2:3));if(countT<=0.2)cars.forEach(launch)}const lb=countT>2.2?'3':countT>1.2?'2':countT>0.2?'1':'VAI!';if(lb!==lastLbl){lastLbl=lb;sfx.beep(lb==='VAI!')}$('center').textContent=lb;if(countT<=0.2)state='race'}
+    if(state==='count'){countT-=dt;if(mode.drag){const p=cars[0],w=keys.has('KeyW')||!!pad?.u||!!TS.u;p.thr=w?1:0;p.rpm+=((w?1.02:0.12)-p.rpm)*Math.min(1,dt*(w?2.2:3));if(countT<=0.2)cars.forEach(launch)}const lb=countT>2.2?'3':countT>1.2?'2':countT>0.2?'1':'VAI!';if(lb!==lastLbl){lastLbl=lb;sfx.beep(lb==='VAI!')}$('center').textContent=lb;if(countT<=0.2)state='race'}
     else{
       if(state!=='menu')raceT+=dt;
       if(state==='race'&&countT>-0.8){countT-=dt;if(countT<=-0.8)$('center').textContent=''}
@@ -1054,7 +1054,7 @@ function frame(now){
         if(c.net){netCar(c,dt);continue}
         let inp=NONE;
         if(c.ai||c.fin!=null||state==='done')inp=aiInput(c);
-        else{const kst=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0);inp={u:keys.has('KeyW')||!!pad?.u,d:keys.has('KeyS')||!!pad?.d,st:kst||pad?.st||0,h:keys.has('Space')||!!pad?.h,n:keys.has('ShiftLeft')||keys.has('ShiftRight')||!!pad?.n}}
+        else{const kst=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0);inp={u:keys.has('KeyW')||!!pad?.u||!!TS.u,d:keys.has('KeyS')||!!pad?.d||!!TS.d,st:kst||pad?.st||TS.st||0,h:keys.has('Space')||!!pad?.h||!!TS.h,n:keys.has('ShiftLeft')||keys.has('ShiftRight')||!!pad?.n||!!TS.n}}
         if(c.ai&&c.lane!=null&&!mode.drag)c.lane=clamp(c.lane+(Math.random()-0.5)*dt*30,-45,45);
         phys(c,inp,dt);
       }
@@ -1076,6 +1076,28 @@ function frame(now){
 }
 
 // ---------- teclado ----------
+// ---------- celular: toque, tela cheia, orientação ----------
+const TOUCH=/[?&]toque\b/.test(location.search)||matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(hover:none)').matches);
+document.body.classList.toggle('touch',TOUCH);
+const TS={u:0,d:0,h:0,n:0,st:0};
+function goFull(){try{const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;
+  Promise.resolve(f.call(el,{navigationUI:'hide'})).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+{
+  const st=$('tSteer'),kn=$('tKnob');let sid=null,x0=0;
+  st.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;x0=e.clientX;try{st.setPointerCapture(sid)}catch(x){}const r=st.getBoundingClientRect();kn.style.left=(e.clientX-r.left)+'px';kn.style.top=(e.clientY-r.top)+'px';kn.hidden=false;TS.st=0});
+  st.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;const dx=e.clientX-x0;TS.st=clamp(dx/60,-1,1);if(Math.abs(dx)>70)x0=e.clientX-Math.sign(dx)*70;kn.style.transform='translateX('+(TS.st*30)+'px)'});
+  const end=e=>{if(e.pointerId!==sid)return;sid=null;TS.st=0;kn.hidden=true;kn.style.transform=''};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>st.addEventListener(t,end));
+  document.querySelectorAll('#touch [data-k]').forEach(b=>{const k=b.dataset.k;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}b.classList.add('on');
+      if(k==='gu'||k==='gd'){if(mode.drag&&(state==='race'||state==='count'))dragShift(cars[0],k==='gu'?1:-1)}else TS[k]=1});
+    const up=()=>{b.classList.remove('on');if(TS[k]!==undefined)TS[k]=0};['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))});
+  $('touch').addEventListener('contextmenu',e=>e.preventDefault());
+  $('tPause').addEventListener('click',()=>togglePause());
+}
+function touchUI(){const racing=state==='race'||state==='count';document.body.classList.toggle('racing',racing);
+  const on=TOUCH&&racing&&!paused;if($('touch').hidden===on){$('touch').hidden=!on;if(!on){for(const k in TS)TS[k]=0}}
+  $('touch').classList.toggle('drag',!!mode.drag);$('rotate').hidden=!(TOUCH&&racing&&innerHeight>innerWidth*1.05)}
 function togglePause(){if(state!=='count'&&state!=='race')return;paused=!paused;show(paused?'pause':null)}
 addEventListener('keydown',e=>{
   if((e.target.tagName==='INPUT'||e.target.tagName==='SELECT')&&e.code!=='Escape')return;

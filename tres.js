@@ -4,7 +4,7 @@
 window.Make3D=function(canvas,C){
 const T=THREE;
 const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
+R.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches?1.25:1.5,window.devicePixelRatio||1));
 const scene=new T.Scene(),FOG=new T.Color(C.ground);
 scene.background=FOG;scene.fog=new T.Fog(FOG,420,2300);
 const cam=new T.PerspectiveCamera(62,1,2,6000);

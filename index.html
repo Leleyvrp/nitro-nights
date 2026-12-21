@@ -2,10 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a121a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nitro Nights">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.png">
 <title>Nitro Nights</title>
 <meta name="claude:search" content="Nitro Nights é um jogo de corrida de rua em 3D na madrugada, com carros de neon, garagem, pinturas e cinco modos: circuito, ponta a ponta, resistência, drift e arrancada. Tem modo recorde com rivais fantasmas, aba de recordes e corrida online com amigos por código de sala.">
-<meta name="claude:search" content="Jogo de corrida de rua noturno no navegador, em 3D com câmera atrás do carro, controlado por WASD ou controle, numa cidade em paleta monocromática azul-aço. Tem lobby com quatro modos (circuito, ponta a ponta, resistência, drift com bônus por raspar no muro e arrancada de 402 metros com câmbio manual), garagem com cinco carros para comprar, peças como motor, turbo e pneus, acerto, trilha sonora e um sistema de nível e dinheiro que deixa os adversários mais difíceis. Arcade de corrida e drift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -184,6 +191,68 @@ button.danger{color:var(--red);box-shadow:inset 0 0 0 1px #ff5d5d55}
 .lob .brand p{margin-top:12px}
 .lobBottom .modes{margin-bottom:14px}.lobBottom .mode{min-height:0;padding:12px 14px}.lobBottom .mode svg{height:50px}
 .lobBottom .actions{margin:0}
+/* ---------- toque ---------- */
+#touch{position:fixed;inset:0;z-index:3;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#touch *{touch-action:none}
+#tSteer{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto}
+#tSteer span{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:12px;color:#ffffff70;pointer-events:none}
+#tKnob{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid #8fd0ff99;background:radial-gradient(circle,#8fd0ff55 0 30%,#8fd0ff14 31%);pointer-events:none}
+.tb{all:unset;box-sizing:border-box;pointer-events:auto;display:grid;place-items:center;text-align:center;font:700 14px "Chakra Petch",sans-serif;color:var(--ink);background:#0b1620b8;border:2px solid #ffffff38;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.tb.on{background:#8fd0ffcc;color:#08111a;border-color:var(--ac)}
+#tPause{position:absolute;top:max(8px,env(safe-area-inset-top));left:calc(max(8px,env(safe-area-inset-left)) + 112px);width:44px;height:44px;font-size:14px}
+.tbtns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;grid-template-areas:"a b" "c d";gap:12px;align-items:end;justify-items:center}
+.tgas{grid-area:d;width:104px;height:104px;font-size:16px;border-color:var(--ac)}
+.tbk{grid-area:c;width:78px;height:78px}
+.tsm{width:64px;height:64px;font-size:12px;line-height:1.1;padding:4px}
+.tbtns [data-k=n]{grid-area:b}.tbtns .th{grid-area:a}.tbtns .tg{display:none}
+#touch.drag .th,#touch.drag [data-k=n]{display:none}#touch.drag .tg{display:grid}#touch.drag [data-k=gd]{grid-area:a}#touch.drag [data-k=gu]{grid-area:b}
+#rotate{position:fixed;inset:0;z-index:9;display:grid;place-content:center;gap:6px;text-align:center;background:#060c12f2;font-size:26px}#rotate span{font-size:15px;color:var(--dim)}
+body.touch kbd{display:none}
+body.touch.racing{touch-action:none}
+body.touch #mapBox{display:none}
+body.touch #spd{right:auto;bottom:auto;left:50%;transform:translateX(-50%);top:max(4px,env(safe-area-inset-top));width:112px}
+body.touch #tach{width:112px;height:112px}
+body.touch .leds{display:none}
+body.touch .nitro{margin-top:-2px;font-size:10px}
+body.touch #drift{top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
+body.touch .recf{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
+/* ---------- telas pequenas (celular deitado ou em pé) ---------- */
+@media (max-width:700px),(max-height:520px){
+  .ov{padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left))}
+  .top{gap:10px;margin-bottom:10px}
+  .logo{font-size:30px}.logo::after{height:3px;margin-top:4px}
+  .brand p{display:none}
+  h1{font-size:26px}
+  .pcard{padding:8px 10px;gap:10px;width:auto}.av{width:46px;height:46px}.av b{inset:6px;font-size:16px}.pcard .nm{font-size:16px}.money{font-size:15px}.pcard .chips{display:none}.pcard .lbl{font-size:11px;margin:0}
+  .lob{min-height:calc(100vh - 28px);min-height:calc(100dvh - 28px)}
+  .lobBottom .modes{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin-bottom:10px;padding-bottom:4px}
+  .lobBottom .mode{flex:0 0 150px;scroll-snap-align:start;padding:8px 10px;gap:2px}
+  .lobBottom .mode svg{height:28px}.mode b{font-size:16px}.mode .d{font-size:12px}.mode .m{font-size:11px}
+  .actions{gap:8px;margin-bottom:10px}
+  button{font-size:15px;min-height:42px;padding:0 16px}
+  button.big{min-height:46px;font-size:18px;padding:0 24px}
+  .rtog{padding:4px 10px;font-size:13px}.rtog span{display:none}
+  .panel{padding:12px}
+  .card{margin-top:0;padding:14px 16px}.card h2{font-size:24px;margin-bottom:8px}
+  .facts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}.facts b{font-size:18px}.facts div{padding:6px 8px}
+  td{padding:5px 4px;font-size:14px}.xp{padding:10px;margin-bottom:10px}
+  .big2{font-size:34px}
+  .st{grid-template-columns:96px minmax(0,1fr) 54px;font-size:12px}
+  .cars{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}.car b{font-size:14px}.car span{font-size:11px}
+  .code b{font-size:28px}
+  .hp{padding:6px 10px 8px}
+  #posBox{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));width:auto;min-width:92px}#board{display:none}
+  .posv b{font-size:30px}.posv span{font-size:15px}
+  #laps{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:150px}
+  .lapv b{font-size:26px}.lapv span{font-size:14px}.pips{margin:3px 0 4px}.tm{font-size:12px}#lastRow{display:none}
+  #drift{top:max(8px,env(safe-area-inset-top));min-width:0;padding:4px 12px}#drift .tot{font-size:22px}#drift .ch{font-size:14px;min-height:18px}
+  #toast{font-size:17px;top:24%}
+  .recf{top:58px;font-size:11px}
+}
+@media (max-height:520px){
+  #garage.g3d .stage{height:52vh}
+  .gar{gap:10px}
+}
 </style>
 </head>
 <body>
@@ -200,6 +269,19 @@ button.danger{color:var(--red);box-shadow:inset 0 0 0 1px #ff5d5d55}
   <div class="hud" id="spd"><div class="leds" id="leds"></div><canvas id="tach" width="500" height="500"></canvas><div class="wb" id="wallB" hidden>Colado no muro · +velocidade</div><div class="nitro"><span>Nitro</span><div class="bar"><i id="nit"></i></div></div></div>
   <div class="hud hp" id="mapBox"><div class="cap" id="mapCap">Mapa</div><canvas id="mini" width="400" height="288"></canvas></div>
 </div>
+<div id="touch" hidden>
+  <div id="tSteer" aria-label="Arraste pra virar"><i id="tKnob" hidden></i><span>Arraste pra virar</span></div>
+  <button class="tb" id="tPause" aria-label="Pausar">❚❚</button>
+  <div class="tbtns">
+    <button class="tb tsm" data-k="n">Nitro</button>
+    <button class="tb tsm th" data-k="h">Freio de mão</button>
+    <button class="tb tsm tg" data-k="gd">Marcha −</button>
+    <button class="tb tsm tg" data-k="gu">Marcha +</button>
+    <button class="tb tbk" data-k="d">Freio</button>
+    <button class="tb tgas" data-k="u">Acelera</button>
+  </div>
+</div>
+<div id="rotate" hidden><b>Gire o celular</b><span>O jogo é na horizontal.</span></div>
 <div id="center"></div>
 <div id="toast" hidden></div>
 
@@ -264,6 +346,7 @@ button.danger{color:var(--red);box-shadow:inset 0 0 0 1px #ff5d5d55}
         <table><tbody id="profRec"></tbody></table>
         <div class="lbl2">Controles</div>
         <div class="keys"><span><kbd>W</kbd>acelera</span><span><kbd>S</kbd>freia e ré</span><span><kbd>A</kbd><kbd>D</kbd>vira</span><span><kbd>Espaço</kbd>freio de mão</span><span><kbd>Shift</kbd>nitro</span><span><kbd>Q</kbd><kbd>E</kbd>marcha na arrancada</span><span><kbd>C</kbd>câmera</span><span><kbd>R</kbd>recomeça</span><span><kbd>P</kbd>pausa</span><span><kbd>M</kbd>tira o som</span></div>
+        <p class="lbl" style="margin-top:8px">No celular: arraste o dedo do lado esquerdo pra virar e use os botões da direita.</p>
         <p class="lbl" style="margin-top:8px">Controle: RT acelera, LT freia, analógico vira, A freio de mão, X nitro, Y câmera, RB e LB marcha.</p>
       </div>
       <div class="panel">
