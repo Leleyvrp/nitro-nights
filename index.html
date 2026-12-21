@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a121a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -194,19 +194,21 @@ button.danger{color:var(--red);box-shadow:inset 0 0 0 1px #ff5d5d55}
 /* ---------- toque ---------- */
 #touch{position:fixed;inset:0;z-index:3;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #touch *{touch-action:none}
-#tSteer{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto}
-#tSteer span{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:12px;color:#ffffff70;pointer-events:none}
-#tKnob{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid #8fd0ff99;background:radial-gradient(circle,#8fd0ff55 0 30%,#8fd0ff14 31%);pointer-events:none}
-.tb{all:unset;box-sizing:border-box;pointer-events:auto;display:grid;place-items:center;text-align:center;font:700 14px "Chakra Petch",sans-serif;color:var(--ink);background:#0b1620b8;border:2px solid #ffffff38;border-radius:50%;-webkit-tap-highlight-color:transparent}
-.tb.on{background:#8fd0ffcc;color:#08111a;border-color:var(--ac)}
+.tb{all:unset;box-sizing:border-box;pointer-events:auto;display:grid;place-items:center;text-align:center;font:700 14px "Chakra Petch",sans-serif;color:var(--ink);background:#0b1620a8;border:3px solid #e6eef5cc;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.tb svg{width:52%;height:52%;pointer-events:none}.tb b{pointer-events:none;font-size:11px;line-height:1.05}.tg b{font-size:28px}
+.tb.on{background:#8fd0ffd9;color:#08111a;border-color:var(--ac)}
+.tbig{width:84px;height:84px}
+.tleft{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:22px}
+.tr svg{transform:scaleX(-1)}.tbk svg{transform:scaleY(-1)}
 #tPause{position:absolute;top:max(8px,env(safe-area-inset-top));left:calc(max(8px,env(safe-area-inset-left)) + 112px);width:44px;height:44px;font-size:14px}
-.tbtns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;grid-template-areas:"a b" "c d";gap:12px;align-items:end;justify-items:center}
-.tgas{grid-area:d;width:104px;height:104px;font-size:16px;border-color:var(--ac)}
-.tbk{grid-area:c;width:78px;height:78px}
-.tsm{width:64px;height:64px;font-size:12px;line-height:1.1;padding:4px}
-.tbtns [data-k=n]{grid-area:b}.tbtns .th{grid-area:a}.tbtns .tg{display:none}
-#touch.drag .th,#touch.drag [data-k=n]{display:none}#touch.drag .tg{display:grid}#touch.drag [data-k=gd]{grid-area:a}#touch.drag [data-k=gu]{grid-area:b}
+.tbtns{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;grid-template-areas:"a b" "c d";gap:10px 22px;align-items:end;justify-items:center}
+.tgas{grid-area:c}.tbk{grid-area:d}
+.tsm{width:60px;height:60px;padding:4px}
+.tn{grid-area:b}.th{grid-area:a;opacity:.85}.tbtns .tg{display:none}
+#touch.drag .th,#touch.drag .tn{display:none}#touch.drag .tg{display:grid}#touch.drag [data-k=gd]{grid-area:a}#touch.drag [data-k=gu]{grid-area:b}
+@media (max-height:360px){.tbig{width:70px;height:70px}.tsm{width:52px;height:52px}}
 #rotate{position:fixed;inset:0;z-index:9;display:grid;place-content:center;gap:6px;text-align:center;background:#060c12f2;font-size:26px}#rotate span{font-size:15px;color:var(--dim)}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body.touch kbd{display:none}
 body.touch.racing{touch-action:none}
 body.touch #mapBox{display:none}
@@ -270,15 +272,18 @@ body.touch .recf{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
   <div class="hud hp" id="mapBox"><div class="cap" id="mapCap">Mapa</div><canvas id="mini" width="400" height="288"></canvas></div>
 </div>
 <div id="touch" hidden>
-  <div id="tSteer" aria-label="Arraste pra virar"><i id="tKnob" hidden></i><span>Arraste pra virar</span></div>
   <button class="tb" id="tPause" aria-label="Pausar">❚❚</button>
+  <div class="tleft">
+    <button class="tb tbig" data-k="l" aria-label="Virar pra esquerda"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20 L18 9 V15 H34 V25 H18 V31 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
+    <button class="tb tbig tr" data-k="r" aria-label="Virar pra direita"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20 L18 9 V15 H34 V25 H18 V31 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
+  </div>
   <div class="tbtns">
-    <button class="tb tsm" data-k="n">Nitro</button>
-    <button class="tb tsm th" data-k="h">Freio de mão</button>
-    <button class="tb tsm tg" data-k="gd">Marcha −</button>
-    <button class="tb tsm tg" data-k="gu">Marcha +</button>
-    <button class="tb tbk" data-k="d">Freio</button>
-    <button class="tb tgas" data-k="u">Acelera</button>
+    <button class="tb tsm th" data-k="h" aria-label="Freio de mão"><b>FREIO<br>DE MÃO</b></button>
+    <button class="tb tsm tn" data-k="n" aria-label="Nitro"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 C21.5 15 25 18.5 36 20 C25 21.5 21.5 25 20 36 C18.5 25 15 21.5 4 20 C15 18.5 18.5 15 20 4 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
+    <button class="tb tsm tg" data-k="gd" aria-label="Reduzir marcha"><b>−</b></button>
+    <button class="tb tsm tg" data-k="gu" aria-label="Subir marcha"><b>+</b></button>
+    <button class="tb tbig tgas" data-k="u" aria-label="Acelerar"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 L33 18 H26 V35 H14 V18 H7 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
+    <button class="tb tbig tbk" data-k="d" aria-label="Frear e ré"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 L33 18 H26 V35 H14 V18 H7 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
   </div>
 </div>
 <div id="rotate" hidden><b>Gire o celular</b><span>O jogo é na horizontal.</span></div>

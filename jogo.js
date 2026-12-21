@@ -1079,24 +1079,25 @@ function frame(now){touchUI();
 // ---------- celular: toque, tela cheia, orientação ----------
 const TOUCH=/[?&]toque\b/.test(location.search)||matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(hover:none)').matches);
 document.body.classList.toggle('touch',TOUCH);
-const TS={u:0,d:0,h:0,n:0,st:0};
+const TS={u:0,d:0,h:0,n:0,l:0,r:0,get st(){return this.r-this.l}};
 function goFull(){try{const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;
   Promise.resolve(f.call(el,{navigationUI:'hide'})).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
 {
-  const st=$('tSteer'),kn=$('tKnob');let sid=null,x0=0;
-  st.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;x0=e.clientX;try{st.setPointerCapture(sid)}catch(x){}const r=st.getBoundingClientRect();kn.style.left=(e.clientX-r.left)+'px';kn.style.top=(e.clientY-r.top)+'px';kn.hidden=false;TS.st=0});
-  st.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;const dx=e.clientX-x0;TS.st=clamp(dx/60,-1,1);if(Math.abs(dx)>70)x0=e.clientX-Math.sign(dx)*70;kn.style.transform='translateX('+(TS.st*30)+'px)'});
-  const end=e=>{if(e.pointerId!==sid)return;sid=null;TS.st=0;kn.hidden=true;kn.style.transform=''};
-  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>st.addEventListener(t,end));
   document.querySelectorAll('#touch [data-k]').forEach(b=>{const k=b.dataset.k;
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}b.classList.add('on');
       if(k==='gu'||k==='gd'){if(mode.drag&&(state==='race'||state==='count'))dragShift(cars[0],k==='gu'?1:-1)}else TS[k]=1});
-    const up=()=>{b.classList.remove('on');if(TS[k]!==undefined)TS[k]=0};['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))});
+    const up=()=>{b.classList.remove('on');if(k in TS)TS[k]=0};['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))});
   $('touch').addEventListener('contextmenu',e=>e.preventDefault());
+  // sem zoom: toque duplo, pinça e gestos do iOS não mexem na tela
+  $('touch').addEventListener('touchstart',e=>{if(e.target.closest('.tb'))e.preventDefault()},{passive:false});
+  let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<350&&document.body.classList.contains('racing')&&!e.target.closest('input,select,textarea'))e.preventDefault();lastTap=n},{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
   $('tPause').addEventListener('click',()=>togglePause());
 }
 function touchUI(){const racing=state==='race'||state==='count';document.body.classList.toggle('racing',racing);
-  const on=TOUCH&&racing&&!paused;if($('touch').hidden===on){$('touch').hidden=!on;if(!on){for(const k in TS)TS[k]=0}}
+  const on=TOUCH&&racing&&!paused;if($('touch').hidden===on){$('touch').hidden=!on;if(!on){for(const k of['u','d','h','n','l','r'])TS[k]=0}}
   $('touch').classList.toggle('drag',!!mode.drag);$('rotate').hidden=!(TOUCH&&racing&&innerHeight>innerWidth*1.05)}
 function togglePause(){if(state!=='count'&&state!=='race')return;paused=!paused;show(paused?'pause':null)}
 addEventListener('keydown',e=>{
